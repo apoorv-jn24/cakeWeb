@@ -58,14 +58,69 @@ const IMG = {
 
 const PH = "919650266532";
 
-/* Optional: add your FSSAI registration number here when available, e.g. "12345678901234" */
-const FSSAI = "";
-
-/* Add your starting prices here, for example: choc: "₹699 / half kg". */
-const PRICE = {
-  choc: "", geode: "", cartoon: "", photo: "", truffle: "", rasmalai: "",
-  vanilla: "", straw: "", butter: "", fruit: "", mawa: "", cup: "", muffin: "", bento: ""
+/* Default store config (editable live from #admin) */
+const DEFAULT_STORE = {
+  promo: "Taking fresh orders for Birthdays, Anniversaries & Festivals · 100% Eggless & Jain-Made · Order 2–3 days ahead",
+  instagram: "",
+  city: "",
+  fssai: "",
+  sheetsUrl: "",
+  pin: "1234",
+  prices: {
+    choc: "", geode: "", cartoon: "", photo: "", truffle: "", rasmalai: "",
+    vanilla: "", straw: "", butter: "", fruit: "", mawa: "", cup: "", muffin: "", bento: ""
+  }
 };
+
+function loadStore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("bws_store_v1") || "{}");
+    return {
+      ...DEFAULT_STORE,
+      ...saved,
+      prices: { ...DEFAULT_STORE.prices, ...(saved.prices || {}) }
+    };
+  } catch (e) {
+    return { ...DEFAULT_STORE, prices: { ...DEFAULT_STORE.prices } };
+  }
+}
+
+let STORE = loadStore();
+function saveStore(next) {
+  STORE = next;
+  try { localStorage.setItem("bws_store_v1", JSON.stringify(STORE)); } catch (e) {}
+  renderPromo();
+}
+
+function loadOrders() {
+  try { return JSON.parse(localStorage.getItem("bws_orders_v1") || "[]"); } catch (e) { return []; }
+}
+
+function saveOrdersList(list) {
+  try { localStorage.setItem("bws_orders_v1", JSON.stringify(list)); } catch (e) {}
+}
+
+function recordOrder(d) {
+  const list = loadOrders();
+  const entry = { ...d, status: d.status || "New", createdAt: new Date().toISOString() };
+  list.unshift(entry);
+  saveOrdersList(list);
+  if (STORE.sheetsUrl) {
+    try {
+      fetch(STORE.sheetsUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+}
+
+function renderPromo() {
+  const bar = $("#promo-bar");
+  if (bar) bar.textContent = STORE.promo ? STORE.promo : "";
+}
 
 const CK = [
   ["choc", "Chocolate Cake", "Classic", "Moist chocolate sponge layered with silky ganache and cocoa frosting.", "Rich, moist chocolate sponge layered with silky ganache and cocoa frosting.", "Birthdays, anniversaries, and chocolate lovers", ["Half kg", "1 kg", "1.5 kg", "2 kg+"]],
@@ -107,7 +162,7 @@ const AR = {
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const wa = t => "https://wa.me/" + PH + "?text=" + encodeURIComponent(t);
-const pr = c => PRICE[c.id] ? "From " + PRICE[c.id] : "Ask for quote";
+const pr = c => STORE.prices[c.id] ? "From " + STORE.prices[c.id] : "Ask for quote";
 const W = (t, l) => `<a class="btn btn-wa ${l || ""}" data-wa="${t}">Order on WhatsApp</a>`;
 const im = (k, a, x = "") => `<img data-k="${k}" alt="${a}" loading="lazy" ${x}>`;
 const fr = (c, j) => `<button class="fr" data-c="${c.i}" data-j="${j}" aria-label="Enlarge ${c.n} design ${j + 1}">${im(c.k[j], c.n + ", design " + (j + 1))}</button>`;
@@ -206,7 +261,20 @@ const T = {
   </section>
 
   <section class="section alt">
-    <div class="wrap">${head("Questions, answered")}${FAQ()}</div>
+    <div class="wrap">
+      ${head("Questions, answered")}${FAQ()}
+      <div class="share-box">
+        <div>
+          <h3 style="margin-bottom:4px">Share Bake With Shruti</h3>
+          <p class="mut" style="margin:0;font-size:.94rem">Planning a party or know someone celebrating soon? Share our 100% eggless menu on WhatsApp.</p>
+        </div>
+        <div class="cta" style="margin:0">
+          <button class="btn btn-wa btn-sm" id="share-btn" type="button">Share Menu</button>
+          <button class="btn btn-ghost btn-sm" id="copy-link-btn" type="button">Copy Link</button>
+          ${STORE.instagram ? `<a class="btn btn-ghost btn-sm" href="${STORE.instagram.startsWith("http") ? STORE.instagram : "https://instagram.com/" + STORE.instagram.replace(/^@/, "")}" target="_blank" rel="noopener">Instagram</a>` : ""}
+        </div>
+      </div>
+    </div>
   </section>
 
   ${band("Have a custom design in mind?", "Send a photo, theme, or flavour idea and Shruti will reply with a quote.", "Hi Bake With Shruti! I want a customised cake.")}`,
@@ -330,6 +398,10 @@ const T = {
         <button class="btn btn-wa" id="ostart" type="button">Start my order</button>
       </div>
     </div>
+  </section>`,
+
+  admin: () => `<section class="section">
+    <div class="wrap" id="admin-root"></div>
   </section>`
 };
 
@@ -455,6 +527,37 @@ function route() {
 
   if (h == "home") {
     bindFilterGrid("#home-cc", "#home-cs", "#home-grid", tile);
+    const sb = $("#share-btn");
+    const cb = $("#copy-link-btn");
+    if (sb) {
+      sb.onclick = async () => {
+        const shareUrl = location.href.split("#")[0];
+        const text = `Check out Bake With Shruti — homemade, 100% eggless & Jain-made celebration cakes by Shruti Jain! 🎂\n${shareUrl}`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: "Bake With Shruti", text, url: shareUrl });
+            return;
+          }
+        } catch (e) {}
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      };
+    }
+    if (cb) {
+      cb.onclick = async () => {
+        const shareUrl = location.href.split("#")[0];
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          cb.textContent = "Copied!";
+          setTimeout(() => cb.textContent = "Copy Link", 2000);
+        } catch (e) {
+          cb.textContent = shareUrl;
+        }
+      };
+    }
+  }
+
+  if (h == "admin") {
+    renderAdmin();
   }
 
   if (h == "cakes") {
@@ -535,11 +638,6 @@ $("#dr").onclick = e => {
   }
 };
 
-let DL = null;
-try {
-  window.claude && claude.use("downloads").then(d => DL = d).catch(() => {});
-} catch (e) {}
-
 const SZ = ["Half kg", "1 kg", "1.5 kg", "2 kg or more", "Not sure yet"];
 let LAST = null;
 
@@ -591,6 +689,7 @@ function openOrder(id) {
       id: "JB-" + (new Date().toISOString().slice(5, 10).replace("-", "")) + "-" + Math.floor(1000 + Math.random() * 9000)
     };
     try { localStorage.setItem("jb", JSON.stringify({ n: d.name, p: d.phone })); } catch (e) {}
+    recordOrder(d);
     $("#oc").innerHTML = "<h2>Creating your order card…</h2>";
     try {
       await card(d);
@@ -871,19 +970,170 @@ function showCard() {
     }
   };
 
-  $("#oss").onclick = async () => {
+  $("#oss").onclick = () => {
     try {
-      if (DL) {
-        await DL.save({ filename: LAST.file.name, data: LAST.blob });
-      } else {
-        const a = document.createElement("a");
-        a.href = LAST.url;
-        a.download = LAST.file.name;
-        a.click();
-      }
+      const a = document.createElement("a");
+      a.href = LAST.url;
+      a.download = LAST.file.name;
+      a.click();
     } catch (e) {
       $("#ot").textContent = "Press and hold (or right-click) the card image to save it, then attach it in the chat.";
     }
+  };
+}
+
+function renderAdmin() {
+  const root = $("#admin-root");
+  if (!root) return;
+  if (sessionStorage.getItem("bws_admin_ok") !== "1") {
+    root.innerHTML = `<div class="osb" style="margin:20px auto;max-width:440px">
+      <p class="eyebrow">Owner Dashboard</p>
+      <h2>Bake With Shruti Manager</h2>
+      <p class="mut">Enter your PIN to manage orders, menu prices, promo banner, and Google Sheets sync. (Default PIN: <b>1234</b>)</p>
+      <form id="pin-form">
+        <label>PIN<input id="pin-in" type="password" inputmode="numeric" required placeholder="1234"></label>
+        <button class="btn" type="submit">Unlock Manager</button>
+      </form>
+    </div>`;
+    $("#pin-form").onsubmit = e => {
+      e.preventDefault();
+      if ($("#pin-in").value.trim() === (STORE.pin || "1234")) {
+        sessionStorage.setItem("bws_admin_ok", "1");
+        renderAdmin();
+      } else {
+        alert("Incorrect PIN.");
+      }
+    };
+    return;
+  }
+
+  const orders = loadOrders();
+  const counts = {
+    total: orders.length,
+    newc: orders.filter(o => o.status === "New").length,
+    conf: orders.filter(o => o.status === "Confirmed" || o.status === "Baking").length,
+    done: orders.filter(o => o.status === "Completed").length
+  };
+
+  root.innerHTML = `
+    <div class="admin-bar">
+      <div>
+        <p class="eyebrow">Owner Dashboard</p>
+        <h2>Orders &amp; Store Manager</h2>
+      </div>
+      <div class="cta" style="margin:0">
+        <button class="btn btn-sm" id="add-manual-order" type="button">+ Log WhatsApp Order</button>
+        <button class="btn btn-ghost btn-sm" id="export-csv" type="button">Export Orders CSV</button>
+        <button class="btn btn-ghost btn-sm" id="admin-lock" type="button">Lock</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="admin-stat"><b>${counts.total}</b><span>Total orders</span></div>
+      <div class="admin-stat"><b>${counts.newc}</b><span>New</span></div>
+      <div class="admin-stat"><b>${counts.conf}</b><span>Confirmed / Baking</span></div>
+      <div class="admin-stat"><b>${counts.done}</b><span>Completed</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="orders-tbl">
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Cake &amp; Size</th><th>Date Needed</th><th>Notes</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="orders-tbody">
+          ${orders.length ? orders.map((o, idx) => `<tr>
+            <td><b>${o.id}</b><br><small class="mut">${(o.createdAt || "").slice(0, 10)}</small></td>
+            <td>${o.name}<br><a href="tel:${o.phone}">${o.phone}</a></td>
+            <td>${o.cake}<br><small class="mut">${o.size} · ${o.occ || "-"}</small></td>
+            <td>${o.date || "Flexible"}</td>
+            <td>${o.note || "-"}</td>
+            <td>
+              <select class="ord-status" data-idx="${idx}" style="padding:6px 28px 6px 10px;font-size:.84rem">
+                ${["New", "Confirmed", "Baking", "Ready", "Completed"].map(st => `<option ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </td>
+            <td><button class="btn btn-ghost btn-sm ord-del" data-idx="${idx}" type="button" style="padding:6px 12px;font-size:.8rem">Delete</button></td>
+          </tr>`).join("") : `<tr><td colspan="7" class="mut" style="text-align:center;padding:28px">No orders logged yet. Orders placed on the website or logged manually appear here.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-card">
+      <h3>Menu Prices &amp; Store Settings</h3>
+      <p class="mut" style="margin-top:6px">Updates are saved in this browser immediately. Leave a price blank to show "Ask for quote".</p>
+      <form id="store-form" style="border:0;padding:0;margin-top:16px">
+        <label>Promo Banner Text<input id="st-promo" value="${(STORE.promo || "").replace(/"/g, "&quot;")}"></label>
+        <div class="two">
+          <label>Instagram Handle or URL<input id="st-ig" placeholder="@bakewithshruti" value="${(STORE.instagram || "").replace(/"/g, "&quot;")}"></label>
+          <label>City / Pickup Area<input id="st-city" placeholder="e.g. Rohini, New Delhi" value="${(STORE.city || "").replace(/"/g, "&quot;")}"></label>
+        </div>
+        <div class="two">
+          <label>FSSAI Number (optional)<input id="st-fssai" value="${(STORE.fssai || "").replace(/"/g, "&quot;")}"></label>
+          <label>Manager PIN<input id="st-pin" value="${(STORE.pin || "1234").replace(/"/g, "&quot;")}"></label>
+        </div>
+        <label>Google Sheets Webhook URL (for multi-device order sync)<input id="st-sheets" placeholder="https://script.google.com/macros/s/.../exec" value="${(STORE.sheetsUrl || "").replace(/"/g, "&quot;")}"></label>
+        <h4 style="margin-top:12px">Starting Prices</h4>
+        <div class="admin-grid">
+          ${CK.map(c => `<label>${c.n}<input class="st-price" data-id="${c.id}" placeholder="e.g. ₹650 / half kg" value="${(STORE.prices[c.id] || "").replace(/"/g, "&quot;")}"></label>`).join("")}
+        </div>
+        <div class="cta"><button class="btn" type="submit">Save Settings</button></div>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h3>Sync Customer Orders from Any Phone to Google Sheets</h3>
+      <p class="mut" style="margin-top:6px">Because this is a static website, orders placed on a customer's phone only save locally unless you connect a free Google Sheet. Paste this 6-line script into <b>Google Sheets &rarr; Extensions &rarr; Apps Script</b>, deploy as a Web App ("Anyone" access), and paste the URL above:</p>
+      <div class="code-box">function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  sheet.appendRow([new Date(), d.id, d.name, d.phone, d.cake, d.size, d.date, d.occ, d.note, d.status]);
+  return ContentService.createTextOutput("OK");
+}</div>
+    </div>
+  `;
+
+  $$(".ord-status").forEach(sel => sel.onchange = e => {
+    const list = loadOrders();
+    list[+e.target.dataset.idx].status = e.target.value;
+    saveOrdersList(list);
+    renderAdmin();
+  });
+
+  $$(".ord-del").forEach(btn => btn.onclick = e => {
+    if (!confirm("Delete this order?")) return;
+    const list = loadOrders();
+    list.splice(+e.target.dataset.idx, 1);
+    saveOrdersList(list);
+    renderAdmin();
+  });
+
+  $("#add-manual-order").onclick = () => openOrder();
+  $("#admin-lock").onclick = () => { sessionStorage.removeItem("bws_admin_ok"); renderAdmin(); };
+
+  $("#export-csv").onclick = () => {
+    const rows = [["Order ID", "Created", "Name", "Phone", "Cake", "Size", "Date Needed", "Occasion", "Notes", "Status"]];
+    loadOrders().forEach(o => rows.push([o.id, o.createdAt || "", o.name, o.phone, o.cake, o.size, o.date || "", o.occ || "", (o.note || "").replace(/\n/g, " "), o.status || "New"]));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "bake-with-shruti-orders.csv";
+    a.click();
+  };
+
+  $("#store-form").onsubmit = e => {
+    e.preventDefault();
+    const prices = {};
+    $$(".st-price").forEach(inp => prices[inp.dataset.id] = inp.value.trim());
+    saveStore({
+      promo: $("#st-promo").value.trim(),
+      instagram: $("#st-ig").value.trim(),
+      city: $("#st-city").value.trim(),
+      fssai: $("#st-fssai").value.trim(),
+      pin: $("#st-pin").value.trim() || "1234",
+      sheetsUrl: $("#st-sheets").value.trim(),
+      prices
+    });
+    alert("Store settings saved!");
   };
 }
 
@@ -905,4 +1155,5 @@ $("#ox").onclick = () => $("#os").classList.remove("on");
 $("#os").onclick = e => { if (e.target.id == "os") $("#os").classList.remove("on"); };
 addEventListener("keydown", e => { if (e.key == "Escape") $("#os").classList.remove("on"); });
 
+renderPromo();
 route();
