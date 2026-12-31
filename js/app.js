@@ -1007,7 +1007,7 @@ function showCard() {
   };
 }
 
-function renderAdmin() {
+function renderAdmin(skipSync) {
   const root = $("#admin-root");
   if (!root) return;
   if (sessionStorage.getItem("bws_admin_ok") !== "1") {
@@ -1048,6 +1048,7 @@ function renderAdmin() {
       </div>
       <div class="cta" style="margin:0">
         <button class="btn btn-sm" id="add-manual-order" type="button">+ Log WhatsApp Order</button>
+        <button class="btn btn-ghost btn-sm" id="sync-sheet" type="button">Sync from Sheet</button>
         <button class="btn btn-ghost btn-sm" id="export-csv" type="button">Export Orders CSV</button>
         <button class="btn btn-ghost btn-sm" id="admin-lock" type="button">Lock</button>
       </div>
@@ -1119,9 +1120,19 @@ function renderAdmin() {
 
   $$(".ord-status").forEach(sel => sel.onchange = e => {
     const list = loadOrders();
-    list[+e.target.dataset.idx].status = e.target.value;
+    const ord = list[+e.target.dataset.idx];
+    ord.status = e.target.value;
     saveOrdersList(list);
-    renderAdmin();
+    if (STORE.sheetsUrl) {
+      fetch(STORE.sheetsUrl, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "status", id: ord.id, status: ord.status })
+      }).catch(() => {});
+    }
+    renderAdmin(true);
   });
 
   $$(".ord-del").forEach(btn => btn.onclick = e => {
@@ -1129,11 +1140,14 @@ function renderAdmin() {
     const list = loadOrders();
     list.splice(+e.target.dataset.idx, 1);
     saveOrdersList(list);
-    renderAdmin();
+    renderAdmin(true);
   });
 
   $("#add-manual-order").onclick = () => openOrder();
+  $("#sync-sheet").onclick = () => syncSheet(true);
   $("#admin-lock").onclick = () => { sessionStorage.removeItem("bws_admin_ok"); renderAdmin(); };
+
+  if (!skipSync && STORE.sheetsUrl) syncSheet(false);
 
   $("#export-csv").onclick = () => {
     const rows = [["Order ID", "Created", "Name", "Phone", "Cake", "Size", "Date Needed", "Occasion", "Notes", "Status"]];
@@ -1160,6 +1174,24 @@ function renderAdmin() {
     });
     alert("Store settings saved!");
   };
+}
+
+async function syncSheet(manual) {
+  if (!STORE.sheetsUrl) return;
+  const btn = $("#sync-sheet");
+  if (btn) btn.textContent = "Syncing…";
+  try {
+    const res = await fetch(STORE.sheetsUrl);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      saveOrdersList(data);
+      renderAdmin(true);
+      return;
+    }
+  } catch (e) {
+    if (manual) alert("Could not fetch orders from Google Sheet. Make sure doGet() is added and deployed as a new version.");
+  }
+  if (btn) btn.textContent = "Sync from Sheet";
 }
 
 document.addEventListener("click", e => {
