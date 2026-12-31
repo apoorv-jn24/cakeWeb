@@ -113,7 +113,7 @@ const im = (k, a, x = "") => `<img data-k="${k}" alt="${a}" loading="lazy" ${x}>
 const fr = (c, j) => `<button class="fr" data-c="${c.i}" data-j="${j}" aria-label="Enlarge ${c.n} design ${j + 1}">${im(c.k[j], c.n + ", design " + (j + 1))}</button>`;
 
 const tile = c => `<a class="tile" href="#c-${c.id}">
-  <div class="tile-img">${im(c.k[0], c.n + " by Jainelle Bakes")}</div>
+  <div class="tile-img">${im(c.k[0], c.n + " by Bake With Shruti")}</div>
   <div class="tx">
     <div class="tile-top"><span class="badge">${c.t}</span><span class="pr">${pr(c)}</span></div>
     <h3>${c.n}</h3>
@@ -133,7 +133,7 @@ const T = {
         <h1>Eggless celebration cakes, baked to order.</h1>
         <p class="lead">Homemade by Shruti Jain without eggs, onion, garlic, or gelatin. Fourteen signature cakes and custom designs, baked fresh for pickup.</p>
         <div class="cta">
-          ${W("Hi Jainelle Bakes! I’d like to order a cake.")}
+          ${W("Hi Bake With Shruti! I’d like to order a cake.")}
           <a class="btn btn-ghost" href="#cakes">Browse the menu</a>
         </div>
         <div class="hero-meta">
@@ -143,9 +143,9 @@ const T = {
         </div>
       </div>
       <div class="hero-collage">
-        <figure class="hc-main">${im("k00", "Eggless Chocolate Cake by Jainelle Bakes", 'loading="eager"')}</figure>
-        <figure>${im("k03", "Crystal Geode Cake by Jainelle Bakes", 'loading="eager"')}</figure>
-        <figure>${im("k24", "Butterscotch Praline Cake by Jainelle Bakes", 'loading="eager"')}</figure>
+        <figure class="hc-main">${im("k00", "Eggless Chocolate Cake by Bake With Shruti", 'loading="eager"')}</figure>
+        <figure>${im("k03", "Crystal Geode Cake by Bake With Shruti", 'loading="eager"')}</figure>
+        <figure>${im("k24", "Butterscotch Praline Cake by Bake With Shruti", 'loading="eager"')}</figure>
       </div>
     </div>
   </section>
@@ -209,7 +209,7 @@ const T = {
     <div class="wrap">${head("Questions, answered")}${FAQ()}</div>
   </section>
 
-  ${band("Have a custom design in mind?", "Send a photo, theme, or flavour idea and Shruti will reply with a quote.", "Hi Jainelle Bakes! I want a customised cake.")}`,
+  ${band("Have a custom design in mind?", "Send a photo, theme, or flavour idea and Shruti will reply with a quote.", "Hi Bake With Shruti! I want a customised cake.")}`,
 
   cakes: () => `<section class="section">
     <div class="wrap">
@@ -220,7 +220,7 @@ const T = {
       </div>
       <div id="cl"></div>
     </div>
-  </section>${band("Don’t see your flavour?", "Customised cakes are available in any flavour.", "Hi Jainelle Bakes! I want a customised cake.")}`,
+  </section>${band("Don’t see your flavour?", "Customised cakes are available in any flavour.", "Hi Bake With Shruti! I want a customised cake.")}`,
 
   jain: () => `<section class="section">
     <div class="wrap split">
@@ -228,7 +228,7 @@ const T = {
         <p class="eyebrow">Jain-Made Promise</p>
         <h2>Clean, pure vegetarian baking.</h2>
         <p class="ln2">No eggs, no onion, no garlic, no gelatin.</p>
-        <p>Jainelle Bakes operates out of a Jain family home where cleanliness and mindful preparation are everyday habits. Every cake is baked in small batches to order and packed carefully.</p>
+        <p>Bake With Shruti operates out of a Jain family home where cleanliness and mindful preparation are everyday habits. Every cake is baked in small batches to order and packed carefully.</p>
         <div class="cta">${W("Hi Shruti! I’d like to order a Jain-made cake.")}</div>
       </div>
       <div class="split-img">${im("k03", "Geode cake with crystals")}</div>
@@ -243,15 +243,15 @@ const T = {
         <div><h3>Baked to Order</h3><p>Nothing is pre-made or stored on a shelf—your cake is baked for your date.</p></div>
       </div>
     </div>
-  </section>${band("Taste the difference homemade makes", "Tell us your occasion and we will suggest the right cake.", "Hi Jainelle Bakes! Please suggest a cake for my occasion.")}`,
+  </section>${band("Taste the difference homemade makes", "Tell us your occasion and we will suggest the right cake.", "Hi Bake With Shruti! Please suggest a cake for my occasion.")}`,
 
   about: () => `<section class="section">
     <div class="wrap split">
       <div>
         <p class="eyebrow">The Baker</p>
-        <h2>About Shruti Jain &amp; Jainelle Bakes</h2>
+        <h2>About Shruti Jain &amp; Bake With Shruti</h2>
         <p class="ln2">Homemade celebration cakes, baked to order.</p>
-        <p>Jainelle Bakes is a home bakery run by Shruti Jain. Every order is baked in small batches in a home kitchen, with personal attention to flavour, hygiene, and custom design.</p>
+        <p>Bake With Shruti is a home bakery run by Shruti Jain. Every order is baked in small batches in a home kitchen, with personal attention to flavour, hygiene, and custom design.</p>
         <p>From classic chocolate truffle and rasmalai fusion cakes to custom geode, cartoon, and photo cakes, everything is 100% eggless and made to match your celebration.</p>
         <div class="cta">${W("Hi Shruti! I found you through your website.")}<a class="btn btn-ghost" href="#cakes">See our cakes</a></div>
       </div>
@@ -279,7 +279,7 @@ const T = {
       </div>
       <div class="grid" style="margin-top:44px">${["photo", "cartoon", "geode", "bento"].map(id => tile(CK.find(c => c.id == id))).join("")}</div>
     </div>
-  </section>${band("Let’s design your cake", "Tell us the occasion and we will do the rest.", "Hi Jainelle Bakes! I want a customised cake.")}`,
+  </section>${band("Let’s design your cake", "Tell us the occasion and we will do the rest.", "Hi Bake With Shruti! I want a customised cake.")}`,
 
   gallery: () => `<section class="section">
     <div class="wrap">
@@ -298,7 +298,7 @@ const T = {
         <div><h3>Confirm &amp; pay</h3><p>We confirm your quote, advance payment, and pickup slot.</p></div>
         <div><h3>Pickup</h3><p>Collect your freshly baked cake at the confirmed pickup location. Pickup only.</p></div>
       </div>
-      <div class="cta">${W("Hi Jainelle Bakes! I’d like to order a cake.")}<a class="btn btn-ghost" href="#order">Use the order form</a></div>
+      <div class="cta">${W("Hi Bake With Shruti! I’d like to order a cake.")}<a class="btn btn-ghost" href="#order">Use the order form</a></div>
     </div>
   </section>
   <section class="section alt">
@@ -311,18 +311,18 @@ const T = {
     </div>
   </section>`,
 
-  faq: () => `<section class="section"><div class="wrap">${head("Frequently asked questions")}${FAQ()}<div class="cta">${W("Hi Jainelle Bakes! I have a question.")}</div></div></section>`,
+  faq: () => `<section class="section"><div class="wrap">${head("Frequently asked questions")}${FAQ()}<div class="cta">${W("Hi Bake With Shruti! I have a question.")}</div></div></section>`,
 
   order: () => `<section class="section">
     <div class="wrap contact">
       <div>
         <p class="eyebrow">Direct Order</p>
         <h2>Place an order</h2>
-        <p class="mut" style="margin-top:12px">Fill in the details to generate a Jainelle Bakes order card, then send it to Shruti on WhatsApp. Nothing is sent until you press send.</p>
+        <p class="mut" style="margin-top:12px">Fill in the details to generate a Bake With Shruti order card, then send it to Shruti on WhatsApp. Nothing is sent until you press send.</p>
         <p><b>Phone &amp; WhatsApp</b><br><a href="tel:+919650266532">+91 96502 66532</a></p>
         <p><b>Baker</b><br>Shruti Jain</p>
         <p><b>Good to know</b><br>100% eggless &amp; Jain-made (no onion, garlic, or gelatin). Order 2–3 days ahead; pickup only.</p>
-        <div class="cta">${W("Hi Jainelle Bakes!")}</div>
+        <div class="cta">${W("Hi Bake With Shruti!")}</div>
       </div>
       <div class="osb" style="margin:0;max-width:none">
         <h3>Order in one minute</h3>
@@ -365,13 +365,13 @@ function detail(c) {
           <li><b>Dietary:</b> 100% eggless, pure veg, no onion/garlic/gelatin</li>
           <li><b>Price:</b> ${pr(c)}</li>
         </ul>
-        <div class="cta">${W("Hi Jainelle Bakes! I’d like to order a " + c.n + ".")}<a class="btn btn-ghost" href="#order">Order form</a></div>
+        <div class="cta">${W("Hi Bake With Shruti! I’d like to order a " + c.n + ".")}<a class="btn btn-ghost" href="#order">Order form</a></div>
       </div>
     </div>
     <section class="section" style="padding-top:40px">${head(c.n + " designs", "Tap any photo to enlarge. We can recreate a design or customise it.")}<div class="rowp">${c.k.map((k, j) => fr(c, j)).join("")}</div></section>
     <section class="section alt" style="margin:0 -24px;padding:56px 24px"><div class="wrap">${head("Customise it", "Every " + c.n.toLowerCase() + " can be tailored to your event.")}<div class="three"><div><h3>Any flavour</h3><p>Choose your favourite sponge and filling.</p></div><div><h3>Any message</h3><p>Add a name, date, or custom topper.</p></div><div><h3>Any theme</h3><p>Share a reference photo and we will match the look.</p></div></div></div></section>
     <section class="section">${head("You may also like")}<div class="grid">${more.map(tile).join("")}</div><div class="pn"><a class="btn btn-ghost btn-sm" href="#c-${p.id}">&larr; ${p.n}</a><a class="btn btn-ghost btn-sm" href="#c-${o.id}">${o.n} &rarr;</a></div></section>
-  </div>${band("Ready to order your " + c.n.toLowerCase() + "?", "Message Shruti on WhatsApp for your quote and pickup slot.", "Hi Jainelle Bakes! I’d like to order a " + c.n + ".")}`;
+  </div>${band("Ready to order your " + c.n.toLowerCase() + "?", "Message Shruti on WhatsApp for your quote and pickup slot.", "Hi Bake With Shruti! I’d like to order a " + c.n + ".")}`;
 }
 
 const NAV = [
@@ -464,7 +464,7 @@ function route() {
         <h3 style="font-size:1.8rem;margin:8px 0 6px">${c.n}</h3>
         <p class="mut">${c.d}</p>
         <p class="pr">${pr(c)}</p>
-        <div class="cta"><a class="btn btn-sm" href="#c-${c.id}">View designs</a>${W("Hi Jainelle Bakes! I’d like to order a " + c.n + ".", "btn-sm")}</div>
+        <div class="cta"><a class="btn btn-sm" href="#c-${c.id}">View designs</a>${W("Hi Bake With Shruti! I’d like to order a " + c.n + ".", "btn-sm")}</div>
       </div>
       <div class="rowp">${c.k.map((k, j) => fr(c, j)).join("")}</div>
     </div>`);
@@ -550,14 +550,14 @@ function sizes(id) {
 
 function openOrder(id) {
   const c = CK.find(x => x.id == id);
-  $("#oc").innerHTML = `<h2>Place your order</h2><p class="mut">Fill in the details. We create a Jainelle Bakes order card for you to send to Shruti on WhatsApp.</p>
+  $("#oc").innerHTML = `<h2>Place your order</h2><p class="mut">Fill in the details. We create a Bake With Shruti order card for you to send to Shruti on WhatsApp.</p>
 <form id="osf"><div class="two"><label>Your name<input id="on" required autocomplete="name"></label><label>Your phone<input id="op" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9+ ()\\-]{10,16}" title="Enter a valid phone number"></label></div>
 <div class="two"><label>Cake<select id="oca">${CK.map(x => `<option value="${x.id}" ${c && c.id == x.id ? "selected" : ""}>${x.n}</option>`).join("")}<option value="custom" ${c ? "" : "selected"}>Custom design</option></select></label><label>Size<select id="osz">${sizes(c && c.id)}</select></label></div>
 <div class="two"><label>Date needed<input id="od" type="date"></label><label>Service<input id="ody" value="Pickup only" readonly></label></div>
 <input id="oad" type="hidden" value=""><p class="tip" style="margin:0">Pickup only. Shruti confirms your pickup time and place on WhatsApp.</p>
 <label>Occasion<select id="oo"><option>Birthday</option><option>Anniversary</option><option>Wedding / Engagement</option><option>Baby shower</option><option>Festival</option><option>Gift</option><option>Other</option></select></label><label>Flavour, theme or message on the cake<textarea id="ono" rows="3"></textarea></label><div class="qs">${["Happy Birthday", "Happy Anniversary", "Congratulations", "Less sweet", "Add name on cake"].map(q => `<button type="button" class="qc">${q}</button>`).join("")}</div>
 <button class="btn btn-wa" type="submit">Create my order card</button></form>
-<p class="tip"><a href="${wa("Hi Jainelle Bakes!")}" target="_blank" rel="noopener">Prefer to just chat? Open WhatsApp</a></p>`;
+<p class="tip"><a href="${wa("Hi Bake With Shruti!")}" target="_blank" rel="noopener">Prefer to just chat? Open WhatsApp</a></p>`;
 
   $("#od").min = new Date().toISOString().slice(0, 10);
   try {
@@ -595,7 +595,7 @@ function openOrder(id) {
     try {
       await card(d);
     } catch (er) {
-      $("#oc").innerHTML = "<h2>Something went wrong</h2><p>Please try again, or chat on WhatsApp.</p><a class='btn btn-wa' href='" + wa("Hi Jainelle Bakes! I’d like to order a " + d.cake + ".") + "' target='_blank' rel='noopener'>Open WhatsApp</a>";
+      $("#oc").innerHTML = "<h2>Something went wrong</h2><p>Please try again, or chat on WhatsApp.</p><a class='btn btn-wa' href='" + wa("Hi Bake With Shruti! I’d like to order a " + d.cake + ".") + "' target='_blank' rel='noopener'>Open WhatsApp</a>";
     }
   };
 
@@ -826,7 +826,7 @@ async function card(d) {
   x.fillText("FOR SHRUTI JAIN  ·  +91 96502 66532", 540, y + 44);
   x.fillStyle = "#A8A098";
   x.font = F(500, 22);
-  x.fillText("Jainelle Bakes  ·  Bake · Share · Smile", 540, y + 86);
+  x.fillText("Bake With Shruti  ·  Bake · Share · Smile", 540, y + 86);
   x.fillStyle = "#6B6560";
   x.font = F(600, 18);
   x.fillText("Placed " + new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }), 540, y + 124 + 34);
@@ -836,7 +836,7 @@ async function card(d) {
     d,
     blob,
     url: cv.toDataURL("image/png"),
-    file: new File([blob], "jainelle-bakes-order-" + d.id + ".png", { type: "image/png" })
+    file: new File([blob], "bake-with-shruti-order-" + d.id + ".png", { type: "image/png" })
   };
   showCard();
   autoSend();
@@ -846,14 +846,14 @@ async function autoSend() {
   const { d, file } = LAST;
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text: msg(d), title: "Jainelle Bakes order " + d.id });
+      await navigator.share({ files: [file], text: msg(d), title: "Bake With Shruti order " + d.id });
     }
   } catch (e) {}
 }
 
 function showCard() {
   const { d, url } = LAST;
-  $("#oc").innerHTML = `<span class="pill">Order ${d.id}</span><h2 style="margin-top:10px">Your order card is ready</h2><img class="oi" alt="Your Jainelle Bakes order card" src="${url}">
+  $("#oc").innerHTML = `<span class="pill">Order ${d.id}</span><h2 style="margin-top:10px">Your order card is ready</h2><img class="oi" alt="Your Bake With Shruti order card" src="${url}">
 <div class="cta"><button class="btn btn-wa" id="osd">Send card to Shruti on WhatsApp</button><button class="btn btn-ghost" id="oss">Save card</button><a class="btn btn-ghost" id="och" target="_blank" rel="noopener" href="${wa(msg(d))}">Open chat with Shruti</a></div>
 <p class="tip" id="ot">On phones, your share menu opens automatically: choose <b>WhatsApp</b>, pick <b>Shruti Jain</b> and send. On desktop, save the card and attach it in the WhatsApp chat.</p>`;
 
@@ -861,7 +861,7 @@ function showCard() {
     const { d, file } = LAST;
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: msg(d), title: "Jainelle Bakes order " + d.id });
+        await navigator.share({ files: [file], text: msg(d), title: "Bake With Shruti order " + d.id });
         return;
       }
       throw 0;
