@@ -64,8 +64,8 @@ const DEFAULT_STORE = {
   instagram: "",
   city: "",
   fssai: "",
-  sheetsUrl: "",
-  pin: "1234",
+  sheetsUrl: "https://script.google.com/macros/s/AKfycbwA9F9btCk9_FXiZ13miV3EfLW1tmaRN5BkcHFg4ajyor4JQDPnP9kwOwvgkETSw-f3dQ/exec",
+  pin: "0504",
   prices: {
     choc: "", geode: "", cartoon: "", photo: "", truffle: "", rasmalai: "",
     vanilla: "", straw: "", butter: "", fruit: "", mawa: "", cup: "", muffin: "", bento: ""
@@ -78,6 +78,7 @@ function loadStore() {
     return {
       ...DEFAULT_STORE,
       ...saved,
+      sheetsUrl: saved.sheetsUrl || DEFAULT_STORE.sheetsUrl,
       prices: { ...DEFAULT_STORE.prices, ...(saved.prices || {}) }
     };
   } catch (e) {
@@ -110,7 +111,7 @@ function recordOrder(d) {
       fetch(STORE.sheetsUrl, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(entry)
       }).catch(() => {});
     } catch (e) {}
@@ -185,7 +186,7 @@ const T = {
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">100% Eggless &middot; Jain Family Kitchen</p>
-        <h1>Eggless celebration cakes, baked to order.</h1>
+        <h1>Eggless celebration cakes, <em>baked to order.</em></h1>
         <p class="lead">Homemade by Shruti Jain without eggs, onion, garlic, or gelatin. Fourteen signature cakes and custom designs, baked fresh for pickup.</p>
         <div class="cta">
           ${W("Hi Bake With Shruti! I’d like to order a cake.")}
@@ -198,7 +199,7 @@ const T = {
         </div>
       </div>
       <div class="hero-collage">
-        <figure class="hc-main">${im("k00", "Eggless Chocolate Cake by Bake With Shruti", 'loading="eager"')}</figure>
+        <figure class="hc-main">${im("k00", "Eggless Chocolate Cake by Bake With Shruti", 'loading="eager"')}<figcaption class="hc-tag">100% Eggless &middot; Made to Order</figcaption></figure>
         <figure>${im("k03", "Crystal Geode Cake by Bake With Shruti", 'loading="eager"')}</figure>
         <figure>${im("k24", "Butterscotch Praline Cake by Bake With Shruti", 'loading="eager"')}</figure>
       </div>
@@ -482,7 +483,30 @@ function closeLb() {
   lastFocus = null;
 }
 
+const IO = "IntersectionObserver" in window
+  ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("in");
+      IO.unobserve(e.target);
+    }
+  }), { threshold: 0.08, rootMargin: "0px 0px -30px 0px" })
+  : null;
+
+function reveal() {
+  $$(".tile, .three > div, .steps > div, .split > *, .share-box, details").forEach(el => {
+    if (el.classList.contains("reveal")) return;
+    el.classList.add("reveal");
+    IO ? IO.observe(el) : el.classList.add("in");
+  });
+}
+
+addEventListener("scroll", () => {
+  const nb = $("#navbar");
+  if (nb) nb.classList.toggle("scrolled", scrollY > 12);
+}, { passive: true });
+
 function hydrate() {
+  reveal();
   $$("img[data-k]").forEach(e => {
     if (!e.src || e.dataset.d != e.dataset.k) {
       e.src = IMG[e.dataset.k];
@@ -989,15 +1013,15 @@ function renderAdmin() {
     root.innerHTML = `<div class="osb" style="margin:20px auto;max-width:440px">
       <p class="eyebrow">Owner Dashboard</p>
       <h2>Bake With Shruti Manager</h2>
-      <p class="mut">Enter your PIN to manage orders, menu prices, promo banner, and Google Sheets sync. (Default PIN: <b>1234</b>)</p>
+      <p class="mut">Enter your manager PIN to manage orders, menu prices, promo banner, and Google Sheets sync.</p>
       <form id="pin-form">
-        <label>PIN<input id="pin-in" type="password" inputmode="numeric" required placeholder="1234"></label>
+        <label>PIN<input id="pin-in" type="password" inputmode="numeric" required placeholder="••••"></label>
         <button class="btn" type="submit">Unlock Manager</button>
       </form>
     </div>`;
     $("#pin-form").onsubmit = e => {
       e.preventDefault();
-      if ($("#pin-in").value.trim() === (STORE.pin || "1234")) {
+      if ($("#pin-in").value.trim() === (STORE.pin || "0504")) {
         sessionStorage.setItem("bws_admin_ok", "1");
         renderAdmin();
       } else {
@@ -1069,7 +1093,7 @@ function renderAdmin() {
         </div>
         <div class="two">
           <label>FSSAI Number (optional)<input id="st-fssai" value="${(STORE.fssai || "").replace(/"/g, "&quot;")}"></label>
-          <label>Manager PIN<input id="st-pin" value="${(STORE.pin || "1234").replace(/"/g, "&quot;")}"></label>
+          <label>Manager PIN<input id="st-pin" value="${(STORE.pin || "0504").replace(/"/g, "&quot;")}"></label>
         </div>
         <label>Google Sheets Webhook URL (for multi-device order sync)<input id="st-sheets" placeholder="https://script.google.com/macros/s/.../exec" value="${(STORE.sheetsUrl || "").replace(/"/g, "&quot;")}"></label>
         <h4 style="margin-top:12px">Starting Prices</h4>
@@ -1129,7 +1153,7 @@ function renderAdmin() {
       instagram: $("#st-ig").value.trim(),
       city: $("#st-city").value.trim(),
       fssai: $("#st-fssai").value.trim(),
-      pin: $("#st-pin").value.trim() || "1234",
+      pin: $("#st-pin").value.trim() || "0504",
       sheetsUrl: $("#st-sheets").value.trim(),
       prices
     });
