@@ -56,7 +56,7 @@ const IMG = {
   k41: "assets/images/k41.jpg"
 };
 
-const PH = "919650361308";
+const PH = "919650266532";
 
 /* Optional: add your FSSAI registration number here when available, e.g. "12345678901234" */
 const FSSAI = "";
@@ -319,7 +319,7 @@ const T = {
         <p class="eyebrow">Direct Order</p>
         <h2>Place an order</h2>
         <p class="mut" style="margin-top:12px">Fill in the details to generate a Jainelle Bakes order card, then send it to Shruti on WhatsApp. Nothing is sent until you press send.</p>
-        <p><b>Phone &amp; WhatsApp</b><br><a href="tel:+919650361308">+91 96503 61308</a></p>
+        <p><b>Phone &amp; WhatsApp</b><br><a href="tel:+919650266532">+91 96502 66532</a></p>
         <p><b>Baker</b><br>Shruti Jain</p>
         <p><b>Good to know</b><br>100% eggless &amp; Jain-made (no onion, garlic, or gelatin). Order 2–3 days ahead; pickup only.</p>
         <div class="cta">${W("Hi Jainelle Bakes!")}</div>
@@ -823,7 +823,7 @@ async function card(d) {
   x.textAlign = "center";
   x.fillStyle = "#FAF9F6";
   x.font = F(700, 30);
-  x.fillText("FOR SHRUTI JAIN  ·  +91 96503 61308", 540, y + 44);
+  x.fillText("FOR SHRUTI JAIN  ·  +91 96502 66532", 540, y + 44);
   x.fillStyle = "#A8A098";
   x.font = F(500, 22);
   x.fillText("Jainelle Bakes  ·  Bake · Share · Smile", 540, y + 86);
